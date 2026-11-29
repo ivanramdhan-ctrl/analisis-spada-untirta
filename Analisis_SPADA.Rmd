@@ -1,0 +1,570 @@
+---
+title: "Analisis Faktor yang Memengaruhi Efektivitas Belajar Mahasiswa Teknik UNTIRTA pada SPADA"
+author: "Kelompok 8
+MUHAMMAD DHAFI ABYANSYAH  - 3337260055
+HILAL IRHAMNA             - 3337260129
+NAJMI MIFTAHUL ANWAR      - 3337260139
+MUHAMMAD IVAN RAMADHAN    - 3337260028
+RAIHAN AZMI ABRAHAM       - 3337260042"
+
+date: "30 November 2026"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+---
+
+# Pendahuluan
+
+## Latar Belakang
+
+Sistem pembelajaran digital menjadi salah satu sarana yang digunakan mahasiswa dalam mendukung kegiatan perkuliahan. Salah satu platform pembelajaran digital yang digunakan di Universitas Sultan Ageng Tirtayasa (UNTIRTA) adalah SPADA (Sistem Pembelajaran Daring).
+
+Kualitas sistem pembelajaran digital dapat dilihat dari berbagai aspek, seperti kualitas antarmuka, stabilitas sistem, serta kelengkapan fitur yang tersedia. Aspek-aspek tersebut dapat memengaruhi kenyamanan mahasiswa dalam mengakses materi, mengikuti evaluasi pembelajaran, dan mengorganisasikan kegiatan perkuliahan.
+
+Penelitian ini dilakukan untuk mengetahui penilaian mahasiswa Fakultas Teknik UNTIRTA terhadap SPADA, serta pengaruh kualitas antarmuka, stabilitas sistem, dan kelengkapan fitur terhadap efektivitas belajar mahasiswa.
+
+## Rumusan Masalah
+
+1. Bagaimana penilaian mahasiswa terhadap kualitas antarmuka SPADA?
+2. Bagaimana penilaian mahasiswa terhadap stabilitas sistem SPADA?
+3. Bagaimana penilaian mahasiswa terhadap kelengkapan fitur SPADA?
+4. Bagaimana penilaian mahasiswa terhadap efektivitas belajar menggunakan SPADA?
+5. Apakah kualitas antarmuka, stabilitas sistem, dan kelengkapan fitur berpengaruh secara simultan terhadap efektivitas belajar mahasiswa pada SPADA?
+6. Variabel manakah yang berpengaruh paling dominan secara parsial terhadap efektivitas belajar mahasiswa pada SPADA?
+
+## Tujuan Penelitian
+
+1. Mengetahui penilaian mahasiswa terhadap kualitas antarmuka SPADA.
+2. Mengetahui penilaian mahasiswa terhadap stabilitas sistem SPADA.
+3. Mengetahui penilaian mahasiswa terhadap kelengkapan fitur SPADA.
+4. Mengetahui penilaian mahasiswa terhadap efektivitas belajar menggunakan SPADA.
+5. Mengetahui pengaruh simultan kualitas antarmuka, stabilitas sistem, dan kelengkapan fitur terhadap efektivitas belajar mahasiswa pada SPADA.
+6. Mengetahui variabel yang berpengaruh paling dominan terhadap efektivitas belajar mahasiswa pada SPADA.
+
+# Metodologi
+
+## Metode Penelitian
+
+Penelitian ini menggunakan metode kuantitatif dengan pendekatan survei. Data diperoleh melalui kuesioner online yang dibagikan kepada mahasiswa Fakultas Teknik Universitas Sultan Ageng Tirtayasa.
+
+## Responden
+
+Kuesioner diisi oleh 55 responden. Dua respons tidak lengkap sehingga tidak disertakan, dan data yang digunakan dalam analisis terdiri dari 53 respons lengkap dari mahasiswa Fakultas Teknik UNTIRTA.
+
+## Instrumen Penelitian
+
+Instrumen penelitian berupa kuesioner yang terdiri dari 10 pernyataan mengenai penggunaan SPADA.
+
+## Skala Pengukuran
+
+Kuesioner menggunakan skala Likert tiga tingkat.
+
+| Jawaban | Skor |
+|---|---:|
+| Setuju | 3 |
+| Netral | 2 |
+| Tidak Setuju | 1 |
+
+## Variabel Penelitian
+
+| Variabel | Kode | Pernyataan |
+|---|---|---|
+| Kualitas Antarmuka | X1 | Pernyataan 1–2 |
+| Stabilitas Sistem | X2 | Pernyataan 3–5 |
+| Kelengkapan Fitur | X3 | Pernyataan 6–7 |
+| Efektivitas Belajar | Y | Pernyataan 8–10 |
+
+## Teknik Analisis
+
+Analisis data dilakukan menggunakan RStudio. Tahapan analisis meliputi: (1) statistik deskriptif (distribusi frekuensi, persentase, dan rata-rata skor); (2) uji validitas menggunakan korelasi item-total terkoreksi pada taraf signifikansi 5%; (3) uji reliabilitas menggunakan Cronbach's Alpha; (4) uji asumsi klasik yang terdiri dari uji normalitas residual (Shapiro-Wilk), multikolinearitas (VIF), heteroskedastisitas (Breusch-Pagan dan Glejser), serta autokorelasi (Durbin-Watson); dan (5) regresi linear berganda dengan persamaan Y = a + b1X1 + b2X2 + b3X3 + e, yang dievaluasi melalui uji F, uji t, dan koefisien determinasi (R²).
+
+# Hasil dan Pembahasan
+
+## Import Library dan Data
+
+```{r setup, message=FALSE, warning=FALSE}
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+# Membaca file Excel
+data <- read_excel(
+  "Analisis_SPADA_Deskriptif.xlsx",
+  sheet = "Data_Valid_53"
+)
+
+# Menampilkan jumlah responden
+jumlah_responden <- nrow(data)
+
+jumlah_responden
+```
+
+Jumlah responden yang digunakan dalam analisis adalah **`r jumlah_responden` mahasiswa**.
+
+## Karakteristik Responden
+
+### Berdasarkan Program Studi
+
+```{r profil-prodi}
+profil_prodi <- data %>%
+  count(Prodi, name = "Jumlah") %>%
+  mutate(
+    Persentase = round(Jumlah / sum(Jumlah) * 100, 2)
+  ) %>%
+  arrange(desc(Jumlah))
+
+kable(
+  profil_prodi,
+  caption = "Distribusi Responden Berdasarkan Program Studi"
+)
+```
+
+```{r grafik-prodi}
+ggplot(profil_prodi,
+       aes(x = reorder(Prodi, Jumlah),
+           y = Jumlah)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Distribusi Responden Berdasarkan Program Studi",
+    x = "Program Studi",
+    y = "Jumlah Responden"
+  ) +
+  theme_minimal()
+```
+
+Responden terbanyak berasal dari Program Studi Informatika (49,06%), sehingga komposisi responden belum seimbang antarprogram studi.
+
+### Berdasarkan Frekuensi Penggunaan SPADA
+
+```{r frekuensi-penggunaan}
+profil_penggunaan <- data %>%
+  count(Frekuensi, name = "Jumlah") %>%
+  mutate(
+    Persentase = round(Jumlah / sum(Jumlah) * 100, 2)
+  )
+
+kable(
+  profil_penggunaan,
+  caption = "Frekuensi Penggunaan SPADA oleh Responden"
+)
+```
+
+```{r grafik-penggunaan}
+ggplot(profil_penggunaan,
+       aes(x = Frekuensi,
+           y = Jumlah)) +
+  geom_col() +
+  labs(
+    title = "Frekuensi Penggunaan SPADA",
+    x = "Frekuensi Penggunaan",
+    y = "Jumlah Responden"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+Sebagian besar responden menggunakan SPADA beberapa kali dalam seminggu (62,26%), diikuti yang menggunakannya setiap hari (28,30%).
+
+## Analisis Distribusi Jawaban
+
+### Pengubahan Data ke Format Panjang
+
+```{r data-jawaban}
+item_skor <- c(
+  "X1_1_skor",
+  "X1_2_skor",
+  "X2_1_skor",
+  "X2_2_skor",
+  "X2_3_skor",
+  "X3_1_skor",
+  "X3_2_skor",
+  "Y_1_skor",
+  "Y_2_skor",
+  "Y_3_skor"
+)
+
+jawaban <- data %>%
+  select(all_of(item_skor)) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Item",
+    values_to = "Skor"
+  ) %>%
+  mutate(
+    Jawaban = factor(
+      Skor,
+      levels = c(3, 2, 1),
+      labels = c("Setuju", "Netral", "Tidak Setuju")
+    )
+  )
+
+head(jawaban)
+```
+
+### Tabel Frekuensi Jawaban
+
+```{r tabel-frekuensi}
+frekuensi_jawaban <- jawaban %>%
+  count(Item, Jawaban, name = "Jumlah") %>%
+  group_by(Item) %>%
+  mutate(
+    Persentase = round(Jumlah / sum(Jumlah) * 100, 2)
+  ) %>%
+  ungroup()
+
+kable(
+  frekuensi_jawaban,
+  caption = "Distribusi Jawaban pada Setiap Pernyataan"
+)
+```
+
+Tabel tersebut menunjukkan jumlah dan persentase responden yang menjawab Setuju, Netral, dan Tidak Setuju pada setiap pernyataan kuesioner.
+
+### Grafik Distribusi Jawaban
+
+```{r grafik-frekuensi}
+ggplot(frekuensi_jawaban,
+       aes(x = Item,
+           y = Jumlah,
+           fill = Jawaban)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Distribusi Jawaban Kuesioner SPADA",
+    x = "Pernyataan",
+    y = "Jumlah Responden",
+    fill = "Jawaban"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+Grafik digunakan untuk membandingkan distribusi jawaban responden pada seluruh pernyataan kuesioner.
+
+## Analisis Rata-rata Setiap Pernyataan
+
+```{r rata-rata-item}
+rata_item <- data %>%
+  summarise(
+    across(
+      all_of(item_skor),
+      ~ mean(.x, na.rm = TRUE)
+    )
+  ) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Item",
+    values_to = "Rata_Rata"
+  ) %>%
+  mutate(
+    Rata_Rata = round(Rata_Rata, 2)
+  )
+
+kable(
+  rata_item,
+  caption = "Rata-rata Skor Setiap Pernyataan"
+)
+```
+
+```{r grafik-rata-item}
+ggplot(rata_item,
+       aes(x = Item,
+           y = Rata_Rata)) +
+  geom_col() +
+  coord_cartesian(ylim = c(1, 3)) +
+  labs(
+    title = "Rata-rata Skor Setiap Pernyataan SPADA",
+    x = "Pernyataan",
+    y = "Rata-rata Skor"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+Rata-rata skor setiap pernyataan digunakan untuk mengetahui aspek SPADA yang memperoleh penilaian relatif tinggi maupun rendah dari responden.
+
+## Analisis Variabel Penelitian
+
+### Perhitungan Skor Variabel
+
+```{r skor-variabel}
+data <- data %>%
+  mutate(
+    X1 = rowMeans(
+      across(c(X1_1_skor, X1_2_skor)),
+      na.rm = TRUE
+    ),
+    X2 = rowMeans(
+      across(c(X2_1_skor, X2_2_skor, X2_3_skor)),
+      na.rm = TRUE
+    ),
+    X3 = rowMeans(
+      across(c(X3_1_skor, X3_2_skor)),
+      na.rm = TRUE
+    ),
+    Y = rowMeans(
+      across(c(Y_1_skor, Y_2_skor, Y_3_skor)),
+      na.rm = TRUE
+    )
+  )
+```
+
+### Statistik Deskriptif
+
+```{r statistik-deskriptif}
+statistik_variabel <- data %>%
+  summarise(
+    N = n(),
+    Mean_X1 = mean(X1),
+    SD_X1 = sd(X1),
+    Mean_X2 = mean(X2),
+    SD_X2 = sd(X2),
+    Mean_X3 = mean(X3),
+    SD_X3 = sd(X3),
+    Mean_Y = mean(Y),
+    SD_Y = sd(Y)
+  )
+
+kable(
+  statistik_variabel,
+  digits = 3,
+  caption = "Statistik Deskriptif Variabel Penelitian"
+)
+```
+
+### Tabel Rata-rata Variabel
+
+```{r tabel-rata-variabel}
+rata_variabel <- data %>%
+  summarise(
+    X1 = mean(X1),
+    X2 = mean(X2),
+    X3 = mean(X3),
+    Y = mean(Y)
+  ) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variabel",
+    values_to = "Rata_Rata"
+  ) %>%
+  mutate(
+    Rata_Rata = round(Rata_Rata, 3)
+  )
+
+kable(
+  rata_variabel,
+  caption = "Rata-rata Skor Variabel Penelitian"
+)
+```
+
+### Grafik Rata-rata Variabel
+
+```{r grafik-variabel}
+ggplot(rata_variabel,
+       aes(x = Variabel,
+           y = Rata_Rata)) +
+  geom_col() +
+  coord_cartesian(ylim = c(1, 3)) +
+  labs(
+    title = "Rata-rata Skor Variabel Penelitian",
+    x = "Variabel",
+    y = "Rata-rata Skor (1-3)"
+  ) +
+  theme_minimal()
+```
+
+Variabel X1 menggambarkan kualitas antarmuka, X2 menggambarkan stabilitas sistem, X3 menggambarkan kelengkapan fitur, dan Y menggambarkan efektivitas belajar.
+
+## Uji Instrumen
+
+### Uji Validitas
+
+```{r uji-validitas}
+n <- nrow(data)
+r_tabel <- qt(0.975, n - 2) / sqrt((n - 2) + qt(0.975, n - 2)^2)
+
+grup <- list(
+  X1 = c("X1_1_skor", "X1_2_skor"),
+  X2 = c("X2_1_skor", "X2_2_skor", "X2_3_skor"),
+  X3 = c("X3_1_skor", "X3_2_skor"),
+  Y  = c("Y_1_skor", "Y_2_skor", "Y_3_skor")
+)
+
+validitas <- bind_rows(lapply(names(grup), function(g) {
+  its <- grup[[g]]
+  bind_rows(lapply(its, function(i) {
+    sisa <- setdiff(its, i)
+    r <- cor(data[[i]], rowSums(data[sisa]))
+    data.frame(
+      Variabel = g,
+      Item = i,
+      r_hitung = round(r, 3),
+      r_tabel = round(r_tabel, 3),
+      Keterangan = ifelse(r > r_tabel, "Valid", "Tidak valid")
+    )
+  }))
+}))
+
+kable(validitas, caption = "Hasil Uji Validitas (Korelasi Item-Total Terkoreksi)")
+```
+
+Pada taraf signifikansi 5% dengan N = `r n`, nilai r tabel sebesar `r round(r_tabel, 3)`. Seluruh item memiliki r hitung lebih besar dari r tabel sehingga seluruh item dinyatakan valid.
+
+### Uji Reliabilitas
+
+```{r uji-reliabilitas}
+alpha_cronbach <- function(x) {
+  x <- as.data.frame(x)
+  k <- ncol(x)
+  k / (k - 1) * (1 - sum(sapply(x, var)) / var(rowSums(x)))
+}
+
+reliabilitas <- data.frame(
+  Variabel = c("X1", "X2", "X3", "Y", "Semua item"),
+  Cronbach_Alpha = round(c(
+    alpha_cronbach(data[grup$X1]),
+    alpha_cronbach(data[grup$X2]),
+    alpha_cronbach(data[grup$X3]),
+    alpha_cronbach(data[grup$Y]),
+    alpha_cronbach(data[unlist(grup)])
+  ), 3)
+)
+
+kable(reliabilitas, caption = "Hasil Uji Reliabilitas (Cronbach's Alpha)")
+```
+
+Nilai Cronbach's Alpha seluruh variabel berada di atas 0,60 sehingga instrumen dinyatakan reliabel. Variabel X3 memiliki nilai terendah (0,665) karena hanya terdiri dari dua pernyataan.
+
+## Korelasi Antarvariabel
+
+```{r korelasi}
+kable(
+  round(cor(data[c("X1", "X2", "X3", "Y")]), 3),
+  caption = "Matriks Korelasi Pearson"
+)
+```
+
+## Regresi Linear Berganda
+
+```{r regresi}
+model <- lm(Y ~ X1 + X2 + X3, data = data)
+ringkasan <- summary(model)
+
+kable(
+  round(ringkasan$coefficients, 4),
+  caption = "Koefisien Regresi Linear Berganda"
+)
+```
+
+```{r regresi-fit}
+f <- ringkasan$fstatistic
+p_f <- pf(f[1], f[2], f[3], lower.tail = FALSE)
+
+beta_std <- coef(model)[-1] *
+  sapply(data[c("X1", "X2", "X3")], sd) / sd(data$Y)
+
+fit <- data.frame(
+  Ukuran = c("R-squared", "Adjusted R-squared", "F hitung",
+             "df", "p-value uji F"),
+  Nilai = c(round(ringkasan$r.squared, 3),
+            round(ringkasan$adj.r.squared, 3),
+            round(f[1], 3),
+            paste(f[2], "dan", f[3]),
+            ifelse(p_f < 0.001, "< 0,001", round(p_f, 4)))
+)
+kable(fit, caption = "Ukuran Kecocokan Model")
+
+kable(
+  data.frame(Variabel = names(beta_std), Beta_Standar = round(beta_std, 3)),
+  row.names = FALSE,
+  caption = "Koefisien Beta Terstandarisasi"
+)
+```
+
+```{r grafik-beta}
+ggplot(
+  data.frame(Variabel = names(beta_std), Beta = as.numeric(beta_std)),
+  aes(x = Variabel, y = Beta)
+) +
+  geom_col() +
+  labs(title = "Pengaruh Relatif Tiap Variabel terhadap Efektivitas Belajar",
+       x = "Variabel", y = "Beta Terstandarisasi") +
+  theme_minimal()
+```
+
+Hasil uji F menunjukkan bahwa X1, X2, dan X3 berpengaruh signifikan secara simultan terhadap Y (F = 19,418; p < 0,001). Nilai Adjusted R² sebesar 0,515 berarti ketiga variabel menjelaskan sekitar 51,5% variasi efektivitas belajar, sedangkan sisanya dijelaskan faktor lain di luar model.
+
+Secara parsial (uji t), hanya kelengkapan fitur (X3) yang berpengaruh signifikan terhadap efektivitas belajar (b = 0,553; p = 0,0005). Kualitas antarmuka (X1; p = 0,160) dan stabilitas sistem (X2; p = 0,229) tidak berpengaruh signifikan secara parsial. Kelengkapan fitur juga menjadi variabel paling dominan dengan beta terstandarisasi 0,516.
+
+## Uji Asumsi Klasik
+
+```{r asumsi-klasik}
+res <- residuals(model)
+
+# 1. Normalitas
+shapiro <- shapiro.test(res)
+
+# 2. Multikolinearitas (VIF)
+prediktor <- c("X1", "X2", "X3")
+vif_tabel <- data.frame(
+  Variabel = prediktor,
+  Tolerance = NA_real_,
+  VIF = NA_real_
+)
+for (i in seq_along(prediktor)) {
+  lain <- setdiff(prediktor, prediktor[i])
+  r2 <- summary(lm(reformulate(lain, response = prediktor[i]),
+                   data = data))$r.squared
+  vif_tabel$Tolerance[i] <- round(1 - r2, 3)
+  vif_tabel$VIF[i] <- round(1 / (1 - r2), 3)
+}
+
+# 3. Heteroskedastisitas: Breusch-Pagan
+g <- res^2 / mean(res^2)
+bp_stat <- sum((fitted(lm(g ~ X1 + X2 + X3, data = data)) - mean(g))^2) / 2
+bp_p <- pchisq(bp_stat, df = 3, lower.tail = FALSE)
+
+# 3b. Heteroskedastisitas: Glejser
+glejser <- summary(lm(abs(res) ~ X1 + X2 + X3, data = data))$coefficients
+
+# 4. Autokorelasi: Durbin-Watson
+dw <- sum(diff(res)^2) / sum(res^2)
+
+asumsi <- data.frame(
+  Uji = c("Normalitas (Shapiro-Wilk)",
+          "Heteroskedastisitas (Breusch-Pagan)",
+          "Autokorelasi (Durbin-Watson)"),
+  Statistik = round(c(shapiro$statistic, bp_stat, dw), 3),
+  p_value = c(round(shapiro$p.value, 3), round(bp_p, 3), NA)
+)
+kable(asumsi, caption = "Ringkasan Uji Asumsi Klasik")
+kable(vif_tabel, caption = "Uji Multikolinearitas")
+kable(round(glejser, 3), caption = "Uji Glejser (variabel dependen: |residual|)")
+```
+
+Seluruh asumsi klasik terpenuhi. Residual berdistribusi normal (p = 0,260), tidak terdapat multikolinearitas (VIF antara 1,56 dan 2,07, di bawah 10), tidak terdapat heteroskedastisitas (Breusch-Pagan p = 0,115; p Glejser seluruh variabel bebas > 0,05), dan nilai Durbin-Watson sebesar 2,271 menunjukkan tidak ada autokorelasi yang berarti.
+
+## Interpretasi Hasil
+
+Secara deskriptif, stabilitas sistem (X2) memperoleh skor rata-rata terendah (1,94 dari 3), dengan pernyataan "SPADA jarang mengalami gangguan" sebagai item terendah (1,74). Hal ini menunjukkan bahwa gangguan sistem adalah keluhan utama mahasiswa. Kualitas antarmuka (X1) memperoleh skor tertinggi (2,38), diikuti efektivitas belajar (2,30) dan kelengkapan fitur (2,24).
+
+Namun, penilaian yang rendah pada stabilitas tidak otomatis berarti stabilitas paling menentukan efektivitas belajar. Hasil regresi menunjukkan bahwa kelengkapan fitur adalah satu-satunya variabel yang berpengaruh signifikan secara parsial. Artinya, mahasiswa merasa lebih efektif belajar ketika fitur SPADA (misalnya kuis dan evaluasi) memenuhi kebutuhan mereka.
+
+Hasil ini perlu dibaca dengan hati-hati karena skala yang digunakan hanya tiga tingkat, jumlah responden terbatas (N = 53), dan hampir separuh responden (49,06%) berasal dari Program Studi Informatika sehingga hasil belum tentu mewakili seluruh mahasiswa Fakultas Teknik. Data juga berasal dari persepsi responden, sehingga hubungan yang ditemukan merupakan asosiasi statistik.
+
+# Kesimpulan
+
+1. Penilaian mahasiswa terhadap SPADA tergolong cukup baik (netral cenderung positif), dengan rata-rata skor kualitas antarmuka 2,38, stabilitas sistem 1,94, kelengkapan fitur 2,24, dan efektivitas belajar 2,30 dari skala 1-3. Stabilitas sistem menjadi aspek dengan penilaian terendah.
+2. Kualitas antarmuka, stabilitas sistem, dan kelengkapan fitur berpengaruh signifikan secara simultan terhadap efektivitas belajar (F = 19,418; p < 0,001) dengan Adjusted R² = 0,515.
+3. Secara parsial, hanya kelengkapan fitur yang berpengaruh signifikan (b = 0,553; p = 0,0005) dan menjadi variabel paling dominan. Kualitas antarmuka dan stabilitas sistem tidak berpengaruh signifikan.
+4. Saran: pengelola SPADA disarankan memprioritaskan pengembangan dan pelengkapan fitur pembelajaran, sambil tetap memperbaiki stabilitas sistem yang dinilai paling rendah oleh mahasiswa. Penelitian selanjutnya disarankan menggunakan skala Likert lima tingkat dan sampel yang lebih seimbang antarprogram studi.
+
+# Lampiran Kode dan Data
+
+Analisis dilakukan menggunakan bahasa pemrograman R melalui aplikasi RStudio. Data yang digunakan merupakan data kuesioner yang telah dibersihkan dan terdiri dari 53 respons lengkap.
+
+Kode dan data dapat diakses pada repositori GitHub: https://github.com/ivanramdhan-ctrl/analisis-spada-untirta
